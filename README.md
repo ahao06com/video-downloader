@@ -22,7 +22,7 @@
 
 仓库只保存应用源码、界面资源与启动脚本。Python 运行时、ffmpeg / ffprobe、yt-dlp、node.exe 等二进制文件不打进 Git，请到 **Releases** 下载完整便携包：
 
-> Releases 页面：`视频下载工具-Win64-v1.6.6.zip`（约 137 MB）
+> Releases 页面附件：`VideoTool-Win64-v1.6.6.zip`（原版 `视频下载工具-Win64-v1.6.6.zip`，约 137 MB；GitHub 附件名不支持中文，故使用英文名）
 
 ### 启动方式
 
