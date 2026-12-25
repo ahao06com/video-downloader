@@ -1,0 +1,11 @@
+# 统一换行符：Windows 脚本保持 CRLF，源码与文档使用 LF
+* text=auto
+*.cmd text eol=crlf
+*.txt text eol=crlf
+*.py text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.png binary
+*.ico binary
