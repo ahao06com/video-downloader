@@ -4,7 +4,7 @@
 
 - **当前版本**：v1.6.6（最后一个不含音乐下载模块的完整版）
 - **运行环境**：Windows 10/11 x64，便携免安装
-- **技术形态**：单文件原生 HTML/CSS/JS 前端 + Python 标准库 `ThreadingHTTPServer` 后端，仅监听 `127.0.0.1`
+- **技术形态**：原生 HTML/CSS/JS 前端（无框架、无构建）+ Python 标准库 `ThreadingHTTPServer` 后端，仅监听 `127.0.0.1`
 
 ## 功能概览
 
@@ -32,21 +32,56 @@
 
 ## 仓库结构
 
+后端按职责拆分为多个小模块（依赖方向单向：`core → urls → downloader → platforms → tasks → assets → api`），`server.py` 仅作兼容门面与启动入口，`import server` / `server.xxx` 的旧用法保持不变。
+
 ```text
 VideoTool/
-├─ launch.py            # 入口：检查本目录服务版本，复用或启动 server.serve
-├─ server.py            # 本地 HTTP 服务：解析、任务调度、平台下载器
-├─ still_media.py       # 静止画面 / 音轨检测与 PNG 导出（单图配乐）
+├─ launch.py                 # 启动器：检查本目录服务版本，复用或启动 server.serve
+├─ server.py                 # 兼容门面：重新导出全部名字 + `python server.py` 入口
+├─ core.py                   # 路径、配置、日志、常量、异常与通用工具
+├─ urls.py                   # 链接识别：extract_url、平台判定、B 站/抖音链接归一化
+├─ downloader.py             # 下载原语：流式写盘、音频抽取、图集任务
+├─ assets.py                 # 壁纸存储、解析结果登记、封面下载、文案/封面保存
+├─ tasks.py                  # Task 模型、解析入口 build_info、任务调度与创建/取消
+├─ api.py                    # 本地 HTTP 服务、路由分发、文件夹选择、启动入口
+├─ platforms/
+│  ├─ bilibili.py            # 哔哩哔哩：稿件信息、播放地址、分 P 下载
+│  ├─ kuaishou.py            # 快手：作品页解析、图集/视频识别与下载
+│  ├─ sph.py                 # 微信视频号：短链识别、Cookie、三条解析通道与下载
+│  ├─ sph_login.py           # 视频号登录助手：独立 Edge 配置目录 + 元宝扫码（CDP 取 Cookie）
+│  ├─ douyin.py              # 抖音：分享页解析（视频与图文）、播放地址与下载
+│  └─ generic.py             # yt-dlp 通用通道：YouTube 校验、信息获取与通用下载
+├─ still_media.py            # 静止画面 / 音轨检测与 PNG 导出（单图配乐）
 ├─ web/
-│  └─ index.html        # 单文件前端（HTML + CSS + 原生 JS）
-├─ assets/              # 图标与默认壁纸
+│  ├─ index.html             # 页面结构
+│  ├─ app.css                # 样式
+│  └─ app.js                 # 交互逻辑（原生 JS）
+├─ assets/                   # 图标与默认壁纸
 ├─ bin/
-│  ├─ sph_sign.mjs      # 视频号签名脚本（Node）
-│  ├─ sph_enc.js        # 视频号加密脚本（Node）
-│  └─ LICENSE           # 第三方组件许可
+│  ├─ sph_sign.mjs           # 视频号签名脚本（Node）
+│  ├─ sph_enc.js             # 视频号加密脚本（Node）
+│  └─ LICENSE                # 第三方组件许可
 ├─ 使用说明.txt
 └─ 双击启动.cmd
 ```
+
+| 模块 | 行数（约） | 职责 |
+| --- | ---: | --- |
+| `platforms/sph.py` | 716 | 视频号三条解析通道 + 下载 |
+| `web/app.css` / `web/app.js` / `web/index.html` | 459 / 1188 / 289 | 前端三件套 |
+| `api.py` | 458 | HTTP 路由与启动 |
+| `core.py` | 383 | 配置、常量、通用工具 |
+| `tasks.py` | 324 | 任务调度 |
+| `platforms/douyin.py` | 314 | 抖音 |
+| `platforms/kuaishou.py` | 310 | 快手 |
+| `platforms/generic.py` | 287 | yt-dlp 通用通道 |
+| `downloader.py` | 267 | 下载原语 |
+| `platforms/sph_login.py` | 202 | 视频号扫码登录 |
+| `platforms/bilibili.py` | 192 | 哔哩哔哩 |
+| `still_media.py` | 186 | 单图配乐检测 |
+| `assets.py` | 144 | 壁纸 / 封面 / 文案资产 |
+| `urls.py` | 143 | 链接识别 |
+| `launch.py` / `server.py` | 86 / 61 | 启动器与兼容门面 |
 
 完整便携包在此基础上还有 `runtime/`（嵌入式 Python 3.11 与依赖）与 `bin/` 下的 ffmpeg、ffprobe、yt-dlp、node.exe 及 FFmpeg 动态库；`data/` 为运行时自动生成，含登录信息，请勿提交或转发。
 
